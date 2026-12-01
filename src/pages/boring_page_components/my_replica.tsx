@@ -15,6 +15,27 @@ enum emotions {
     very_happy = 'comics/my_comic_very_happy.jpg'
 };
 
+const emotion_tags = /\[\s*(very[\s_-]*happy|happy|sad|neutral|thinking)\s*\]/gi;
+const emotion_names = ["veryhappy", "happy", "sad", "neutral", "thinking"];
+
+const normalize_tag = (fragment: string): string => {
+  return fragment.replace(/[\s_-]/g, "").replaceAll("[", "").replaceAll("]", "").toLowerCase();
+};
+
+const emotion_value = (tag: string): emotions => {
+  switch (normalize_tag(tag)) {
+    case "veryhappy": return emotions.very_happy;
+    case "happy": return emotions.happy;
+    case "sad": return emotions.sad;
+    case "thinking": return emotions.thinking;
+    default: return emotions.neutral;
+  }
+};
+
+const partial_tag = (fragment: string): boolean => {
+  return emotion_names.some(name => name.startsWith(normalize_tag(fragment)));
+};
+
 
 type AnswerChunk = {
   content : string,
@@ -28,12 +49,27 @@ const MyReplica = ( param : {lang : LanguageOptions, importants : string[]} )=>{
   let [ comic_location, mut_comic_location ] = useState(emotions.neutral);
 
   const aiRef = useRef(ai_answer);
+  const displayRef = useRef(display_answer);
+  const slideRef = useRef(0);
   const probeRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
+  const show_slide_emotion = useCallback((index: number): void => {
+    if (displayRef.current.length === 0) {
+      mut_comic_location(emotions.neutral);
+      return;
+    }
+
+    const safe_index = Math.max(0, Math.min(index, displayRef.current.length - 1));
+    mut_comic_location(displayRef.current[safe_index]?.emotion ?? emotions.neutral);
+  }, []);
+
   const [ sliderRef, instanceRef ] = useKeenSlider({
     loop : true,
-    slideChanged() {
+    slideChanged(slider) {
+      const index = slider.track.details.rel;
+      slideRef.current = index;
+      show_slide_emotion(index);
     },
     slides : { perView : 1 }
   });
@@ -44,11 +80,14 @@ const MyReplica = ( param : {lang : LanguageOptions, importants : string[]} )=>{
 
   useEffect(()=>{
 
+    displayRef.current = display_answer;
+    show_slide_emotion(slideRef.current);
+
     if(instanceRef){
       instanceRef.current?.update();
     }
 
-  }, [display_answer, instanceRef]);
+  }, [display_answer, instanceRef, show_slide_emotion]);
 
   const fits = useCallback((text: string): boolean => {
     const probe = probeRef.current;
@@ -125,6 +164,7 @@ const MyReplica = ( param : {lang : LanguageOptions, importants : string[]} )=>{
 
   const ask = async () => {
     console.log('starting');
+    slideRef.current = 0;
     mut_ai_answer([]);
 
     const textareaElement = document.getElementById("textarea") as HTMLTextAreaElement;
@@ -153,65 +193,49 @@ const MyReplica = ( param : {lang : LanguageOptions, importants : string[]} )=>{
 
 
       const decoder = new TextDecoder("utf-8");
-      let temp = '';
-      const emotion_finder = new RegExp('\\[(happy|sad|very_happy|thinking|neutral)\\]','i');
+      let buffer = '';
+      let current_emotion = emotions.neutral;
+
+      const emit = (content: string, emotion: emotions): void => {
+        if (content.length === 0) return;
+        mut_ai_answer((prev: AnswerChunk[]) => {
+          return [...prev, { content, emotion }];
+        });
+      };
+
+      const drain = (final: boolean): void => {
+        let cursor = 0;
+
+        for (const match of buffer.matchAll(emotion_tags)) {
+          const index = match.index ?? 0;
+          emit(buffer.slice(cursor, index), current_emotion);
+          current_emotion = emotion_value(match[0]);
+          cursor = index + match[0].length;
+        }
+        buffer = buffer.slice(cursor);
+
+        const open_bracket = buffer.lastIndexOf("[");
+        const has_partial = open_bracket !== -1 && partial_tag(buffer.slice(open_bracket));
+        const safe_end = has_partial ? open_bracket : buffer.length;
+
+        if (safe_end > 0 && (final || safe_end >= 400)) {
+          emit(buffer.slice(0, safe_end), current_emotion);
+          buffer = buffer.slice(safe_end);
+        }
+
+        if (final && buffer.length > 0 && !partial_tag(buffer)) {
+          emit(buffer, current_emotion);
+          buffer = '';
+        }
+      };
 
       for await (const chunk of responce.body) {
-        temp += decoder.decode(chunk);
-
-        if(temp.match(emotion_finder)){
-          const [ pre, emotion, post ] = temp.split(emotion_finder)
-
-          console.log(`${pre} => ${emotion} => ${post}`);
-
-          let chunks_emotion : emotions = emotions.neutral;
-
-          switch(emotion.toLowerCase()){
-              case 'happy':
-                chunks_emotion = emotions.happy;
-                break;
-              case 'neutral':
-                chunks_emotion = emotions.neutral;
-                break;
-              case 'sad':
-                chunks_emotion = emotions.sad;
-                break;
-              case 'thinking':
-                chunks_emotion = emotions.thinking;
-                break;
-              case 'very_happy':
-                chunks_emotion = emotions.very_happy;
-                break;
-              default:
-                console.warn(`unknown emotion ${emotion}`);
-                chunks_emotion = emotions.neutral;
-          }
-
-            mut_ai_answer((prev: AnswerChunk[]) => {
-              return [...prev, { content: pre, emotion: chunks_emotion }];
-            });
-            temp = post;
-
-        }
-
-        if (temp.length >= 400) {
-          const stableSnapshot = temp;
-          temp = '';
-
-          mut_ai_answer((prev: AnswerChunk[]) => {
-            return [...prev, { content: stableSnapshot, emotion: emotions.neutral }];
-          });
-        }
+        buffer += decoder.decode(chunk, { stream: true });
+        drain(false);
       }
 
-      if (temp.trim().length > 0) {
-        const finalSnapshot = temp;
-        temp = '';
-
-        mut_ai_answer((prev: AnswerChunk[]) => {
-          return [...prev, { content: finalSnapshot, emotion: emotions.neutral }];
-        });
-      }
+      buffer += decoder.decode();
+      drain(true);
 
     } catch (err) {
       console.error(`[ERR] somehow the response cant be read ${err}`);
@@ -254,16 +278,11 @@ const MyReplica = ( param : {lang : LanguageOptions, importants : string[]} )=>{
 
     <button className="prev_button" onClick={()=>{
       instanceRef.current?.prev();
-      const index = instanceRef.current?.track.details.rel as number - 1;
-      mut_comic_location( display_answer.at(index)?.emotion as emotions );
     }}>&larr;</button>
 
     <button className="next_button" onClick={()=>{
       instanceRef.current?.next()
-      const index = instanceRef.current?.track.details.rel as number - 1;
-      mut_comic_location( display_answer.at(index)?.emotion as emotions );
-    }
-    }>&rarr;</button>
+    }}>&rarr;</button>
 
     <div className="slider-wrapper" ref={wrapperRef}>
     <div ref={probeRef} className="fit-probe"></div>
