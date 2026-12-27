@@ -252,41 +252,50 @@ html, body, #root {
 
 .replica-wrapper {
   position: relative;
+  padding-top: 1em;
+
+  > .section-header {
+    margin-top: 0;
+  }
 
   .replica-body {
     display: flex;
     align-items: flex-start;
-    gap: 10%;
-    $comw: 20%;
-    $msgw: calc(100% - $comw - 10%);
+    gap: 8%;
+    width: 90%;
+    margin-left: 5%;
+    height: 30vh;
 
     .comic-me {
-      width: $comw;
-      height: 30vh;
+      flex: 0 0 auto;
+      height: 85%;
 
       img {
         height: 100%;
-        object-fit: cover;
+        width: auto;
+        display: block;
+        object-fit: contain;
         object-position: center;
       }
     }
 
     .replica-content-wrapper {
-      width: $msgw;
-      height: 30vh;
+      flex: 1;
+      min-width: 0;
+      height: 85%;
 
       .messaging {
       position: relative;
       display: flex;
       flex-direction: column;
-      height: 100%; 
+      height: 100%;
       min-height: 0;
 
       #answer {
         width: 100%;
-        flex: 1; 
+        flex: 1 1 0;
         min-height: 0;
-        overflow: hidden;
+        overflow: visible;
         border: 1px solid $border;
         position: relative;
 
@@ -299,8 +308,8 @@ html, body, #root {
           .slider-wrapper {
             position: absolute;
             top: 5%;
-            width: calc(100% - $buttonw - $buttonw);
-            left: $buttonw;
+            width: 100%;
+            left: 0;
             height: 90%;
             align-items: center;
             border-top: 2px solid var(--active-selection);    
@@ -338,7 +347,7 @@ html, body, #root {
             width: $buttonw;
             height: $slider-button-height;
             top: 5%;
-            left: 0;
+            left: calc(-#{$buttonw} - 1px);
 
             &:hover {
               border-left: 1px solid var(--active-selection);    
@@ -352,7 +361,8 @@ html, body, #root {
             width: $buttonw;
             height: $slider-button-height;
             top: 5%;
-            right: 0;
+            left: auto;
+            right: calc(-#{$buttonw} - 1px);
 
             &:hover {
               border-right: var(--active-selection) solid 1px;
@@ -362,7 +372,7 @@ html, body, #root {
       }
 
       textarea {
-        flex: 1;
+        flex: 1 1 0;
         min-height: 0;
         width: 99%;
         resize: none;
@@ -379,7 +389,11 @@ html, body, #root {
         }
       }
 
-      button {
+      > button {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
         border: none;
         border-bottom: var(--passive-selection) 1px solid;
 
@@ -434,5 +448,107 @@ html, body, #root {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+  }
+}
+
+.about-section {
+  position: relative;
+  height: 45vh;
+  padding-top: 1em;
+
+  > .section-header {
+    margin-top: 0;
+  }
+
+  .about-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 2%;
+    margin-top: 1%;
+    padding-right: 25%;
+  }
+
+  .about-text {
+    flex: 1;
+    min-width: 0;
+
+    p {
+      margin: 0;
+      line-height: 1.6;
+    }
+  }
+
+  .about-socials {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    padding-top: 0.2em;
+
+    .about-social-link {
+      display: inline-flex;
+      width: 1.8em;
+      height: 1.8em;
+      color: $main-font;
+
+      svg,
+      svg * {
+        background-color: transparent;
+      }
+
+      svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      &:hover {
+        color: $title-first;
+      }
+    }
+  }
+
+  .about-photo {
+    position: absolute;
+    top: 1em;
+    right: 5%;
+    width: auto;
+    aspect-ratio: 3 / 4;
+    height: 90%;
+
+    .photo-flip {
+      perspective: 1000px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .photo-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s ease;
+      transform-style: preserve-3d;
+    }
+
+    .photo-flip:hover .photo-inner {
+      transform: rotateY(180deg);
+    }
+
+    .photo-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border: 1px solid $border;
+      border-radius: 5%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .photo-back {
+      transform: rotateY(180deg);
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import type { LanguageOptions } from "../types";
 
+import AboutMe from "./boring_page_components/about_me";
 import Education_BoringPage from "./boring_page_components/education";
 import Skills from "./boring_page_components/skills";
 import WorkExperienceComponent from "./boring_page_components/work_experience";
@@ -62,13 +63,14 @@ function MyBoringPage(){
   const measureRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const sections = [
+    <AboutMe lang={current_lang} importants={importants} isLight={isLight} />,
     <Education_BoringPage lang={current_lang} importants={importants} />,
     <Skills lang={current_lang} importants={importants} />,
     <Projects lang={current_lang} importants={importants} />,
     <WhatIAmWorkingOn lang={current_lang} importants={importants} />,
     <WhatIWillWorkingOn lang={current_lang} importants={importants} />,
     <WorkExperienceComponent lang={current_lang} importants={importants} />,
-    <Certificates lang={current_lang} importants={importants} targetHeight={heights[5]} />,
+    <Certificates lang={current_lang} importants={importants} targetHeight={heights[6]} />,
     <MyReplica lang={current_lang} importants={importants} />,
   ];
 
