@@ -49,6 +49,7 @@ function MyBoringPage(){
     "Rust",
     "C++",
     "C++20",
+    "Drizzle",
   ];
 
   let [ current_lang, change_lang2 ] = useState<LanguageOptions>("en");

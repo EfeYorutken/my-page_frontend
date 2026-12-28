@@ -13,6 +13,7 @@
     { "name" : "Flask" , "relation" : [ "fs"  ], "detail" : []},
     { "name" : "Warp" , "relation" : [ "fs"  ], "detail" : []},
     { "name" : "Diesel" , "relation" : [ "fs"  ], "detail" : []},
+    { "name" : "Drizzle" , "relation" : [ "fs" ], "detail" : []},
     { "name" : "AWS" , "relation" : [ "fs" ], "detail" : []},
     { "name" : "gobuster" , "relation" :[ "cyber"  ], "detail" : []},
     { "name" : "nmap" , "relation" : [ "cyber"  ], "detail" : []},

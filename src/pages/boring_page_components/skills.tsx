@@ -123,7 +123,8 @@ function Skills( param : {lang : LanguageOptions, importants : string[]} ){
     <SkillColumn title={tools_title} list={selected_tools} important_parts={[
       "Linux",
       "Git",
-      "NodeJs"
+      "NodeJs",
+      "Drizzle"
     ]}
     />
     <SkillColumn title={other_skill_title} list={selected_other_skills} />

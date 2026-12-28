@@ -5,6 +5,13 @@
     "data" : [
 
         {
+          "title" : "Bankacılık Uygulaması Backend'i",
+          "techstack" : [ "NodeJS", "Typescript", "Drizzle", "PostgreSQL" ],
+          "description" : "Kullanıcı oluşturma, kullanıcıya bağlı hesap açma, para yatırma, para çekme ve hesaplar arası para transferi işlemlerini destekleyen bir bankacılık uygulamasının backend'i. Tüm işlemler kimlik doğrulama ve yetkilendirme kontrollerinden geçer; birim ve entegrasyon testleri içerir.",
+          "link" : "https://github.com/EfeYorutken/yui-odev-efe-n8h63t/tree/better_version"
+        },
+
+        {
           "title" : "Game of Life Simülatörü",
           "techstack" : [ "HTML", "Typescript" ],
           "description" : "Kullanıcı tarafından belirlenen bir tahta durumu üzerinde Conway'in Game of Life kurallarını uygulayan interaktif bir web uygulaması.",
@@ -72,6 +79,13 @@
   "en": {
     "title" : "What Have I Worked On",
     "data" : [
+
+      {
+        "title" : "Banking Application Backend",
+        "techstack" : [ "NodeJS", "Typescript", "Drizzle", "PostgreSQL" ],
+        "description" : "Backend of a banking application supporting user creation, account creation linked to users, deposits, withdrawals, and money transfers between accounts. All operations are protected by authentication and authorization checks, with unit and integration tests included.",
+        "link" : "https://github.com/EfeYorutken/yui-odev-efe-n8h63t/tree/better_version"
+      },
 
       {
         "title" : "Game of Life Simulation",
